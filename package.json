@@ -1,0 +1,18 @@
+{
+  "name": "nativus-bot",
+  "version": "1.0.0",
+  "description": "Atendente de IA no WhatsApp para restaurante (Baileys + OpenRouter + SQLite)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "simular": "node --disable-warning=ExperimentalWarning src/simulador.js",
+    "check": "node --check src/*.js"
+  },
+  "dependencies": {
+    "baileys": "7.2.2",
+    "pino": "10.4.0",
+    "qrcode-terminal": "0.12.0"
+  }
+}

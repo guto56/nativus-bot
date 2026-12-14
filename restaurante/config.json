@@ -1,0 +1,15 @@
+{
+  "nome": "Restaurante Exemplo",
+  "assistente": "Ana",
+  "fuso": "America/Sao_Paulo",
+  "pedidos_fora_do_horario": false,
+  "horarios": {
+    "dom": "11:00-15:00",
+    "seg": "fechado",
+    "ter": "11:00-15:00 18:00-22:00",
+    "qua": "11:00-15:00 18:00-22:00",
+    "qui": "11:00-15:00 18:00-22:00",
+    "sex": "11:00-15:00 18:00-23:00",
+    "sab": "11:00-15:00 18:00-23:00"
+  }
+}

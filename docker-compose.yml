@@ -1,0 +1,16 @@
+# Um container só. Não abre nenhuma porta: o WhatsApp conecta de dentro para fora.
+name: nativus
+
+services:
+  bot:
+    build: .
+    image: nativus-bot:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./dados:/app/dados              # login do WhatsApp + banco (conversas e pedidos)
+      - ./restaurante:/app/restaurante:ro  # cardápio e horários (editou, vale na próxima resposta)
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
