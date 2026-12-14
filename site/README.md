@@ -1,9 +1,11 @@
-# Site da Maré Mansa (landing + painel do robô)
+# Site do Restaurante Nativu's (landing + painel do robô)
 
 Um Worker da Cloudflare com duas funções:
 
-1. **Landing** (`public/`): uma página só, em HTML puro, com a identidade "Azulejo do cais".
-   - Os dados (preços, horários, endereço, número do WhatsApp) são **fictícios**. Cada um está marcado com `data-assumed` no HTML.
+1. **Landing** (`public/`): uma página só, em HTML puro, com as cores da marca (madeira e laranja do logo).
+   - Os dados, as fotos e os preços são os reais, tirados do cardápio on-line do restaurante (restaurantenativus.saipos.com).
+   - Os botões "Fazer pedido" levam ao cardápio on-line. Os de WhatsApp aparecem quando `WHATSAPP` for preenchido em `public/js/site.js`.
+   - Se os preços mudarem no cardápio on-line, a tabela daqui tem de ser atualizada à mão em `public/index.html`.
 2. **Painel** num caminho secreto e aleatório (não é `/admin`). Nele o dono:
    - liga e desliga o atendimento automático;
    - conecta e desconecta o WhatsApp (QR code ou código);
@@ -88,8 +90,6 @@ O `npm run dev` sobe o site em http://localhost:8787. Os segredos de teste ficam
 | `src/seguranca.js` | cabeçalhos, senha, TOTP, HMAC |
 | `src/admin/` | HTML, CSS e JS do painel (vão dentro do Worker, não em `public/`) |
 | `scripts/configurar.mjs` | gera e envia os segredos |
-| `scripts/video-rolagem.sh` | prepara o vídeo do topo para a rolagem |
-| `materiais/` | quadros e prompt do vídeo do topo (`VIDEO.md`); não vão para o site |
 
 ## Antes de virar o site de verdade
 

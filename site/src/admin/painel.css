@@ -1,14 +1,14 @@
-/* Painel: ferramenta de trabalho, quieta. Mesma identidade da landing (direção "Azulejo do cais"). */
+/* Painel: ferramenta de trabalho, quieta. Mesmas cores da marca da landing (madeira e laranja), em versão clara para o dia a dia. */
 @font-face { font-family: "Gloock"; src: url("/fonts/gloock-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
-  --bg: #f4f5f2;
+  --bg: #f6efe3;
   --superficie: #ffffff;
-  --tinta: #13203a;
-  --apagado: #4f5b6d;
-  --linha: #d5dbe3;
-  --acento: #1f4fa3;
+  --tinta: #24120a;
+  --apagado: #6b5546;
+  --linha: #e3d6c4;
+  --acento: #9a420f;
   --acento-tinta: #ffffff;
   --ok: #1d6b3a;
   --aviso: #8a5a00;
@@ -105,8 +105,8 @@ legend { font-weight: 600; padding: 0 .3rem; }
 .conversa { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.2rem; min-height: 300px; }
 .mensagens { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .6rem; max-height: 60vh; overflow-y: auto; }
 .msg { max-width: 75ch; padding: .55rem .75rem; border-radius: var(--raio); background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg--robo, .msg--humano { justify-self: end; background: #e6ebf0; }
-.msg--humano { background: #dfe7f5; }
+.msg--robo, .msg--humano { justify-self: end; background: #efe2cf; }
+.msg--humano { background: #f3d9c2; }
 .msg--nota { justify-self: center; background: none; color: var(--apagado); font-size: .9rem; }
 .msg__quem { display: block; font-size: .78rem; color: var(--apagado); }
 

@@ -1,15 +1,15 @@
 {
-  "nome": "Restaurante Exemplo",
+  "nome": "Restaurante Nativu's",
   "assistente": "Ana",
-  "fuso": "America/Sao_Paulo",
+  "fuso": "America/Porto_Velho",
   "pedidos_fora_do_horario": false,
   "horarios": {
     "dom": "11:00-15:00",
     "seg": "fechado",
-    "ter": "11:00-15:00 18:00-22:00",
-    "qua": "11:00-15:00 18:00-22:00",
-    "qui": "11:00-15:00 18:00-22:00",
-    "sex": "11:00-15:00 18:00-23:00",
-    "sab": "11:00-15:00 18:00-23:00"
+    "ter": "11:00-14:30 19:00-22:30",
+    "qua": "11:00-14:30 19:00-22:30",
+    "qui": "11:00-14:30 19:00-22:30",
+    "sex": "11:00-14:30 19:00-22:30",
+    "sab": "11:00-15:00 19:00-22:30"
   }
 }

@@ -18,6 +18,6 @@ Pronto no repositório e testado localmente (landing nos 12 tamanhos de tela e n
 - [ ] **Publicar da VM da Oracle**: criar o token "Edit Cloudflare Workers" e rodar `./scripts/site.sh publicar`. Daqui não foi possível: o proxy desta sessão troca o token temporário que o wrangler usa para enviar os arquivos da landing.
 - [ ] `./scripts/site.sh configurar` (caminho secreto, senha, autenticador e ponte) e depois `./scripts/bot.sh reiniciar`.
 - [ ] Guardar o endereço do painel e a senha num gerenciador de senhas.
-- [ ] Gerar o vídeo do topo (prompt e quadros em `site/materiais/VIDEO.md`) e mandar para converter e ligar.
-- [ ] Trocar os dados fictícios da landing (tudo marcado com `data-assumed`) e pôr o número do WhatsApp em `site/public/js/site.js`.
+- [ ] Pôr o número do WhatsApp do robô em `site/public/js/site.js` (os botões de WhatsApp da landing só aparecem com ele).
+- [ ] Quando o cardápio on-line mudar de preço, atualizar a tabela de `site/public/index.html` e `restaurante/informacoes.md`.
 - [ ] Opcional: domínio próprio no lugar de `nativus-site.hrycsngb42.workers.dev`.
