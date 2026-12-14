@@ -88,7 +88,7 @@ case "$cmd" in
     status)     dc ps; $SUDO docker stats --no-stream nativus-bot-1 2>/dev/null || true ;;
     iniciar)    preparar_pastas; dc up -d ;;
     parar)      dc stop ;;
-    reiniciar)  dc restart bot ;;
+    reiniciar)  dc up -d --force-recreate bot ;;   # recria: assim o .env é lido de novo
     atualizar)
         git pull --ff-only
         preparar_pastas
