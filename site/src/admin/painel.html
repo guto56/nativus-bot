@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Painel</title>
+<link rel="stylesheet" href="painel.css">
+<script type="module" src="painel.js"></script>
+</head>
+<body>
+<p id="carregando" class="carregando" role="status">Carregando…</p>
+
+<main id="entrar" class="entrar" hidden>
+  <form id="form-entrar" class="entrar__caixa" novalidate>
+    <h1>Painel do restaurante</h1>
+    <p class="apagado">Senha e o código de 6 dígitos do aplicativo autenticador.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="256">
+    <label for="codigo">Código de 6 dígitos</label>
+    <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit" class="botao botao--principal">Entrar</button>
+    <p id="erro-entrar" class="erro" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" class="app" hidden>
+  <header class="topo">
+    <div class="topo__marca">
+      <strong id="nome-restaurante">Restaurante</strong>
+      <span id="selo-robo" class="selo" role="status"></span>
+    </div>
+    <button id="sair" type="button" class="botao botao--leve">Sair</button>
+  </header>
+
+  <nav class="abas" aria-label="Seções do painel">
+    <button type="button" class="aba" data-aba="inicio" aria-current="page">Início</button>
+    <button type="button" class="aba" data-aba="whatsapp">WhatsApp</button>
+    <button type="button" class="aba" data-aba="conversas">Conversas</button>
+    <button type="button" class="aba" data-aba="pedidos">Pedidos</button>
+    <button type="button" class="aba" data-aba="restaurante">Restaurante</button>
+    <button type="button" class="aba" data-aba="seguranca">Segurança</button>
+  </nav>
+
+  <main class="conteudo">
+    <section id="aba-inicio" class="secao" aria-labelledby="t-inicio">
+      <h2 id="t-inicio">Início</h2>
+      <div id="avisos" class="avisos"></div>
+      <div class="grade">
+        <article class="bloco">
+          <h3>Robô na VM</h3>
+          <p id="ini-ponte" class="valor"></p>
+          <p id="ini-ponte-desc" class="apagado"></p>
+        </article>
+        <article class="bloco">
+          <h3>WhatsApp</h3>
+          <p id="ini-whats" class="valor"></p>
+          <p id="ini-whats-desc" class="apagado"></p>
+        </article>
+        <article class="bloco">
+          <h3>Atendimento automático</h3>
+          <p id="ini-robo" class="valor"></p>
+          <button id="alternar-robo" type="button" class="botao"></button>
+        </article>
+        <article class="bloco">
+          <h3>Restaurante agora</h3>
+          <p id="ini-horario" class="valor"></p>
+          <p id="ini-modelo" class="apagado"></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="aba-whatsapp" class="secao" aria-labelledby="t-whatsapp" hidden>
+      <h2 id="t-whatsapp">WhatsApp</h2>
+      <div id="wa-conteudo" aria-live="polite"></div>
+    </section>
+
+    <section id="aba-conversas" class="secao" aria-labelledby="t-conversas" hidden>
+      <h2 id="t-conversas">Conversas</h2>
+      <div class="dupla">
+        <ul id="lista-conversas" class="lista" aria-label="Conversas recentes"></ul>
+        <div id="conversa" class="conversa" aria-live="polite">
+          <p class="apagado">Escolha uma conversa para ver as mensagens.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="aba-pedidos" class="secao" aria-labelledby="t-pedidos" hidden>
+      <h2 id="t-pedidos">Pedidos</h2>
+      <div class="linha">
+        <label for="periodo">Período</label>
+        <select id="periodo">
+          <option value="24">Últimas 24 horas</option>
+          <option value="168">Últimos 7 dias</option>
+          <option value="720">Últimos 30 dias</option>
+        </select>
+        <button id="atualizar-pedidos" type="button" class="botao botao--leve">Atualizar</button>
+      </div>
+      <p id="resumo-pedidos" class="valor"></p>
+      <div id="lista-pedidos"></div>
+    </section>
+
+    <section id="aba-restaurante" class="secao" aria-labelledby="t-restaurante" hidden>
+      <h2 id="t-restaurante">Restaurante</h2>
+      <p class="apagado">Tudo o que a atendente sabe. Ao salvar, vale na próxima resposta do robô.</p>
+      <form id="form-restaurante" class="formulario" novalidate>
+        <div class="campos">
+          <div><label for="r-nome">Nome do restaurante</label><input id="r-nome" maxlength="80" required></div>
+          <div><label for="r-assistente">Nome da atendente</label><input id="r-assistente" maxlength="40" required></div>
+        </div>
+        <fieldset>
+          <legend>Horários (ex.: 11:00-15:00 18:00-22:00, ou fechado)</legend>
+          <div class="horarios" id="r-horarios"></div>
+        </fieldset>
+        <label class="marcar"><input id="r-fora" type="checkbox"> Anotar pedidos com o restaurante fechado (saem quando abrir)</label>
+        <label for="r-info">Cardápio, preços, entrega, pagamento e dúvidas</label>
+        <textarea id="r-info" rows="22" maxlength="30000" spellcheck="true"></textarea>
+        <div class="linha">
+          <button type="submit" class="botao botao--principal">Salvar</button>
+          <span id="r-status" class="apagado" role="status"></span>
+        </div>
+      </form>
+      <form id="form-modelo" class="formulario formulario--estreito" novalidate>
+        <h3>Modelo de IA (OpenRouter)</h3>
+        <label for="modelo">Modelo</label>
+        <input id="modelo" maxlength="100" placeholder="openai/gpt-4.1-mini" autocomplete="off" spellcheck="false">
+        <div class="linha">
+          <button type="submit" class="botao">Trocar modelo</button>
+          <span id="m-status" class="apagado" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="aba-seguranca" class="secao" aria-labelledby="t-seguranca" hidden>
+      <h2 id="t-seguranca">Segurança</h2>
+      <h3>Aparelhos conectados ao painel</h3>
+      <ul id="lista-sessoes" class="lista lista--simples"></ul>
+      <button id="sair-todas" type="button" class="botao botao--perigo">Sair de todos os aparelhos</button>
+      <h3>Registro de ações</h3>
+      <ol id="registro" class="lista lista--simples"></ol>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirmar" class="dialogo" aria-labelledby="confirmar-titulo">
+  <form method="dialog">
+    <h2 id="confirmar-titulo"></h2>
+    <p id="confirmar-texto"></p>
+    <div class="linha linha--fim">
+      <button value="nao" class="botao botao--leve">Cancelar</button>
+      <button value="sim" class="botao botao--perigo" id="confirmar-sim"></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Configuração: variáveis de ambiente (.env) + dados do restaurante (pasta restaurante/).
-import { readFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +22,7 @@ function lerFaixas(texto, dia) {
     if (!texto || /fechado/i.test(texto)) return [];
     return texto.trim().split(/\s+/).map((faixa) => {
         const m = faixa.match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
-        if (!m) throw new Error(`Horário inválido em restaurante/config.json (${dia}): "${faixa}". Use HH:MM-HH:MM.`);
+        if (!m) throw new Error(`Horário inválido (${dia}): "${faixa}". Use HH:MM-HH:MM, separado por espaço, ou "fechado".`);
         const abre = +m[1] * 60 + +m[2];
         let fecha = +m[3] * 60 + +m[4];
         if (fecha <= abre) fecha += 24 * 60; // passa da meia-noite (ex.: 18:00-01:00)
@@ -30,7 +30,62 @@ function lerFaixas(texto, dia) {
     });
 }
 
-export function carregarRestaurante(pasta = env('RESTAURANTE_DIR', join(ROOT, 'restaurante'))) {
+// O painel salva uma cópia editada em dados/restaurante; sem ela, vale a pasta restaurante/ do repositório.
+export function pastaRestaurante() {
+    const editada = join(config.dadosDir, 'restaurante');
+    if (existsSync(join(editada, 'config.json')) && existsSync(join(editada, 'informacoes.md'))) return editada;
+    return env('RESTAURANTE_DIR', join(ROOT, 'restaurante'));
+}
+
+export function validarRestaurante(cfg, informacoes) {
+    if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('config inválida');
+    const texto = (v, max) => {
+        if (v === undefined || v === null) return undefined;
+        if (typeof v !== 'string' || v.length > max) throw new Error('texto inválido ou longo demais');
+        return v.trim();
+    };
+    const limpo = {
+        nome: texto(cfg.nome, 80) || 'Restaurante',
+        assistente: texto(cfg.assistente, 40) || 'Assistente',
+        fuso: texto(cfg.fuso, 60) || 'America/Sao_Paulo',
+        pedidos_fora_do_horario: cfg.pedidos_fora_do_horario === true,
+        horarios: {},
+    };
+    try { new Intl.DateTimeFormat('pt-BR', { timeZone: limpo.fuso }); } catch { throw new Error(`fuso inválido: ${limpo.fuso}`); }
+    for (const dia of DIAS) {
+        const h = texto(cfg.horarios?.[dia], 60) || 'fechado';
+        lerFaixas(h, dia); // lança erro se o formato estiver errado
+        limpo.horarios[dia] = h;
+    }
+    if (typeof informacoes !== 'string' || !informacoes.trim()) throw new Error('as informações do restaurante estão vazias');
+    if (informacoes.length > 30_000) throw new Error('as informações passam de 30 mil caracteres');
+    return { cfg: limpo, informacoes: informacoes.replace(/\r\n/g, '\n') };
+}
+
+export function salvarRestaurante(cfg, informacoes) {
+    const v = validarRestaurante(cfg, informacoes);
+    const pasta = join(config.dadosDir, 'restaurante');
+    mkdirSync(pasta, { recursive: true });
+    const gravar = (nome, conteudo) => {
+        const tmp = join(pasta, `.${nome}.tmp`);
+        writeFileSync(tmp, conteudo);
+        renameSync(tmp, join(pasta, nome));
+    };
+    gravar('config.json', JSON.stringify(v.cfg, null, 2) + '\n');
+    gravar('informacoes.md', v.informacoes.trim() + '\n');
+    return carregarRestaurante(pasta);
+}
+
+export function lerArquivosRestaurante() {
+    const pasta = pastaRestaurante();
+    return {
+        config: JSON.parse(readFileSync(join(pasta, 'config.json'), 'utf8')),
+        informacoes: readFileSync(join(pasta, 'informacoes.md'), 'utf8'),
+        editadoNoPainel: pasta === join(config.dadosDir, 'restaurante'),
+    };
+}
+
+export function carregarRestaurante(pasta = pastaRestaurante()) {
     const cfg = JSON.parse(readFileSync(join(pasta, 'config.json'), 'utf8'));
     const informacoes = readFileSync(join(pasta, 'informacoes.md'), 'utf8').trim();
     const horarios = {};
@@ -65,10 +120,28 @@ export const config = {
     historicoMax: Number(env('HISTORICO_MAX_MENSAGENS', '40')),
     limiteMensagens10min: Number(env('LIMITE_MENSAGENS_10MIN', '30')),
     logLevel: env('LOG_LEVEL', 'info'),
+    ponte: {
+        url: env('PONTE_URL', ''),
+        segredo: env('PONTE_SEGREDO', ''),
+    },
 };
 
 mkdirSync(config.dadosDir, { recursive: true });
 
 export function donoJid() {
     return config.donoTelefone ? `${config.donoTelefone}@s.whatsapp.net` : null;
+}
+
+// Estado que o painel muda e que sobrevive a reinícios: WhatsApp ligado, robô respondendo, modelo da IA.
+const ARQ_ESTADO = () => join(config.dadosDir, 'estado.json');
+export function lerEstado() {
+    const padrao = { whatsappLigado: true, roboAtivo: true, modelo: null };
+    try { return { ...padrao, ...JSON.parse(readFileSync(ARQ_ESTADO(), 'utf8')) }; } catch { return padrao; }
+}
+export function salvarEstado(parcial) {
+    const novo = { ...lerEstado(), ...parcial };
+    const tmp = ARQ_ESTADO() + '.tmp';
+    writeFileSync(tmp, JSON.stringify(novo, null, 2));
+    renameSync(tmp, ARQ_ESTADO());
+    return novo;
 }

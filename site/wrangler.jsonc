@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nativus-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "account_id": "762fe93850d238b22cac17ead40753c7",
+
+  // Só o endereço principal *.workers.dev; sem URLs de prévia por versão (cada uma seria outra porta de entrada).
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // Landing estática. O Worker roda antes de tudo para pôr os cabeçalhos de segurança e esconder o painel.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+
+  // Um objeto só ("principal"): guarda a conexão do robô, as sessões, as tentativas de login e o registro de ações.
+  "durable_objects": {
+    "bindings": [{ "name": "PONTE", "class_name": "Ponte" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ponte"] }],
+
+  // O painel (HTML, CSS e JS) vai dentro do Worker, não na pasta pública: só existe no caminho secreto.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.cliente.js"], "fallthrough": false }],
+
+  "observability": { "enabled": true }
+
+  // Segredos (npm run configurar): ADMIN_CAMINHO, ADMIN_SENHA_HASH, ADMIN_TOTP, PONTE_SEGREDO
+}

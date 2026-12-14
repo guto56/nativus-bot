@@ -1,11 +1,16 @@
 // Ponto de entrada: liga WhatsApp + banco + atendimento.
 import pino from 'pino';
-import { carregarRestaurante, config, donoJid } from './config.js';
+import { readFileSync } from 'node:fs';
+import { carregarRestaurante, config, donoJid, lerArquivosRestaurante, lerEstado, salvarEstado, salvarRestaurante } from './config.js';
+import { statusHorario } from './horario.js';
+import { iniciarPonte } from './ponte.js';
 import { abrirBanco } from './db.js';
 import { criarAtendimento, reais, textoPedido } from './atendimento.js';
 import { transcrever } from './ia.js';
 import { iniciarWhatsApp } from './whatsapp.js';
 
+const VERSAO = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const iniciadoEm = Date.now();
 const log = pino({ level: config.logLevel, base: undefined, timestamp: pino.stdTimeFunctions.isoTime });
 
 if (!config.openrouter.apiKey) log.warn('OPENROUTER_API_KEY vazia: o robô vai conectar, mas não vai conseguir responder.');
@@ -22,6 +27,9 @@ function restaurante() {
     return restauranteAtual;
 }
 
+let persistido = lerEstado();
+if (persistido.modelo) config.openrouter.modelo = persistido.modelo;
+
 const db = abrirBanco();
 const temporizadores = new Map(); // chatId -> agrupamento de mensagens picadas
 const filas = new Map();          // chatId -> promessa (uma resposta por vez por conversa)
@@ -33,7 +41,11 @@ let wa;
 async function avisarDono(texto) {
     const jid = donoJid();
     if (!jid || !wa) return;
-    await wa.enviar(jid, texto);
+    try {
+        await wa.enviar(jid, texto);
+    } catch (e) {
+        log.warn({ err: e.message }, 'não consegui avisar o dono');
+    }
 }
 
 const atendimento = criarAtendimento({
@@ -61,7 +73,7 @@ function agendarResposta(chatId) {
         temporizadores.delete(chatId);
         naFila(chatId, async () => {
             const contato = db.contato(chatId);
-            if (!contato || contato.bloqueado || contato.pausado_ate > Date.now()) return;
+            if (!persistido.roboAtivo || !contato || contato.bloqueado || contato.pausado_ate > Date.now()) return;
             const imagens = imagensPendentes.get(chatId) || [];
             imagensPendentes.delete(chatId);
             await wa.digitando(contato.responder_para, true);
@@ -193,11 +205,141 @@ async function aoReceber(n) {
     if (!r.changes) return; // mensagem repetida
     await wa.lerMensagens([n.key]);
 
+    if (!persistido.roboAtivo) return; // robô desligado no painel: a equipe responde tudo
     if (db.contato(n.chatId).pausado_ate > Date.now()) return; // equipe atendendo
     agendarResposta(n.chatId);
 }
 
-wa = await iniciarWhatsApp({ log, aoReceber });
+// ---------------------------------------------------------------- painel (ponte com a Cloudflare)
+
+let ponte = null;
+
+function estadoAtual() {
+    const w = wa ? wa.estado() : { whatsapp: 'iniciando' };
+    const rest = restauranteAtual;
+    return {
+        versao: VERSAO,
+        iniciadoEm,
+        agora: Date.now(),
+        roboAtivo: persistido.roboAtivo,
+        modelo: config.openrouter.modelo,
+        iaConfigurada: !!config.openrouter.apiKey,
+        donoConfigurado: !!config.donoTelefone,
+        whatsapp: { estado: w.whatsapp, numero: w.numero, qrSvg: w.qrSvg, codigo: w.codigo, erro: w.erro, desde: w.desde },
+        restaurante: { nome: rest.nome, horario: statusHorario(rest).texto },
+    };
+}
+
+const texto = (v, max, nome) => {
+    if (typeof v !== 'string' || !v.trim() || v.length > max) throw new Error(`${nome} inválido`);
+    return v.trim();
+};
+const inteiro = (v, min, max, nome) => {
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${nome} deve ser um número entre ${min} e ${max}`);
+    return n;
+};
+const contatoExistente = (chatId) => {
+    const id = texto(chatId, 120, 'conversa');
+    const c = db.contato(id);
+    if (!c) throw new Error('conversa não encontrada');
+    return c;
+};
+const situacao = (c) => c.bloqueado ? 'bloqueado' : c.pausado_ate > Date.now() ? 'equipe' : 'robo';
+
+const acoes = {
+    estado: () => estadoAtual(),
+
+    async whatsapp_conectar({ modo, telefone }) {
+        if (modo !== 'qr' && modo !== 'codigo') throw new Error('modo inválido');
+        let tel = null;
+        if (modo === 'codigo') {
+            tel = String(telefone || '').replace(/\D/g, '');
+            if (tel.length < 12 || tel.length > 13 || !tel.startsWith('55')) throw new Error('Use o número com 55 + DDD (12 ou 13 dígitos)');
+        }
+        persistido = salvarEstado({ whatsappLigado: true });
+        await wa.conectar({ telefone: tel });
+        return estadoAtual();
+    },
+
+    async whatsapp_desconectar() {
+        persistido = salvarEstado({ whatsappLigado: false });
+        await wa.desconectar();
+        return estadoAtual();
+    },
+
+    robo_ativo({ ativo }) {
+        if (typeof ativo !== 'boolean') throw new Error('ativo deve ser verdadeiro ou falso');
+        persistido = salvarEstado({ roboAtivo: ativo });
+        log.info({ ativo }, 'robô ligado/desligado pelo painel');
+        ponte?.avisarEstado();
+        return estadoAtual();
+    },
+
+    modelo_salvar({ modelo }) {
+        const m = texto(modelo, 100, 'modelo');
+        if (!/^[a-z0-9._-]+\/[a-z0-9._:-]+$/i.test(m)) throw new Error('modelo inválido (formato empresa/modelo, como no OpenRouter)');
+        persistido = salvarEstado({ modelo: m });
+        config.openrouter.modelo = m;
+        return estadoAtual();
+    },
+
+    restaurante_ler: () => lerArquivosRestaurante(),
+
+    restaurante_salvar({ config: cfg, informacoes }) {
+        restauranteAtual = salvarRestaurante(cfg, informacoes);
+        log.info('dados do restaurante atualizados pelo painel');
+        return lerArquivosRestaurante();
+    },
+
+    conversas() {
+        return db.conversas(60).map((c) => ({
+            chatId: c.chat_id, telefone: c.telefone, nome: c.nome || c.nome_whatsapp || null,
+            situacao: situacao(c), pausadoAte: c.pausado_ate || null, atualizadoEm: c.atualizado_em,
+            ultima: c.ultima ? c.ultima.slice(0, 140) : null, ultimoPapel: c.ultimo_papel,
+        }));
+    },
+
+    conversa({ chatId }) {
+        const c = contatoExistente(chatId);
+        return {
+            chatId: c.chat_id, telefone: c.telefone, nome: c.nome || c.nome_whatsapp || null, endereco: c.endereco,
+            situacao: situacao(c), pausadoAte: c.pausado_ate || null,
+            mensagens: db.mensagensDaConversa(c.chat_id, 80),
+        };
+    },
+
+    conversa_pausar({ chatId, horas }) {
+        const c = contatoExistente(chatId);
+        db.pausar(c.chat_id, Date.now() + inteiro(horas, 1, 168, 'horas') * 3600_000);
+        clearTimeout(temporizadores.get(c.chat_id));
+        temporizadores.delete(c.chat_id);
+        return acoes.conversa({ chatId: c.chat_id });
+    },
+
+    conversa_robo({ chatId }) {
+        const c = contatoExistente(chatId);
+        db.pausar(c.chat_id, 0);
+        db.bloquear(c.chat_id, false);
+        db.salvarMensagem(c.chat_id, 'nota', 'A equipe devolveu a conversa para o robô (painel).');
+        return acoes.conversa({ chatId: c.chat_id });
+    },
+
+    pedidos({ horas = 24 }) {
+        const h = inteiro(horas, 1, 24 * 31, 'horas');
+        return db.pedidosDesde(Date.now() - h * 3600_000).reverse();
+    },
+};
+
+wa = await iniciarWhatsApp({
+    log,
+    aoReceber,
+    aoMudarEstado: () => ponte?.avisarEstado(),
+    ligado: persistido.whatsappLigado,
+});
+if (!persistido.whatsappLigado) log.info('WhatsApp desligado pelo painel: conecte de novo pelo painel.');
+
+ponte = iniciarPonte({ log, acoes, estadoAtual });
 
 for (const sinal of ['SIGINT', 'SIGTERM']) {
     process.on(sinal, () => {

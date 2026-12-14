@@ -75,6 +75,14 @@ export function abrirBanco(arquivo = join(config.dadosDir, 'bot.db')) {
                                    taxa_entrega, total, observacoes, criado_em)
                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
         pedidosDesde: db.prepare('SELECT * FROM pedidos WHERE criado_em >= ? ORDER BY id'),
+        conversas: db.prepare(`SELECT c.chat_id, c.telefone, c.nome, c.nome_whatsapp, c.pausado_ate, c.bloqueado, c.atualizado_em,
+                                      (SELECT texto FROM mensagens m WHERE m.chat_id = c.chat_id ORDER BY id DESC LIMIT 1) AS ultima,
+                                      (SELECT papel FROM mensagens m WHERE m.chat_id = c.chat_id ORDER BY id DESC LIMIT 1) AS ultimo_papel
+                               FROM contatos c ORDER BY c.atualizado_em DESC LIMIT ?`),
+        mensagensDaConversa: db.prepare(`SELECT papel, texto, criado_em FROM (
+                                           SELECT * FROM mensagens WHERE chat_id = ? ORDER BY id DESC LIMIT ?
+                                         ) ORDER BY id`),
+        tocarContato: db.prepare('UPDATE contatos SET atualizado_em = ? WHERE chat_id = ?'),
     };
 
     const agora = () => Date.now();
@@ -89,7 +97,13 @@ export function abrirBanco(arquivo = join(config.dadosDir, 'bot.db')) {
         pausar: (chatId, ate) => q.pausar.run(ate, agora(), chatId),
         bloquear: (chatId, sim) => q.bloquear.run(sim ? 1 : 0, agora(), chatId),
         salvarDadosCliente: (chatId, { nome = null, endereco = null }) => q.dadosCliente.run(nome, endereco, agora(), chatId),
-        salvarMensagem: (chatId, papel, texto, waId = null) => q.salvarMsg.run(chatId, papel, texto, waId, agora()),
+        salvarMensagem(chatId, papel, texto, waId = null) {
+            const r = q.salvarMsg.run(chatId, papel, texto, waId, agora());
+            if (r.changes) q.tocarContato.run(agora(), chatId);
+            return r;
+        },
+        conversas: (limite = 50) => q.conversas.all(limite),
+        mensagensDaConversa: (chatId, limite = 80) => q.mensagensDaConversa.all(chatId, limite),
         papelDaMensagem: (waId) => q.msgPorWa.get(waId)?.papel,
         historico: (chatId, desdeMs, max) => q.historico.all(chatId, desdeMs, max),
         mensagensRecentes: (chatId, desdeMs) => q.contarRecentes.get(chatId, desdeMs).n,
