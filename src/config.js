@@ -112,6 +112,8 @@ export const config = {
     },
     donoTelefone: soDigitos(env('DONO_TELEFONE', '')),
     parearTelefone: soDigitos(env('PAREAR_TELEFONE', '')),
+    // Modo de teste: se tiver números aqui, o robô só responde a eles (separados por vírgula)
+    numerosTeste: env('NUMEROS_TESTE', '').split(',').map(soDigitos).filter(Boolean),
     agruparMs: Number(env('AGRUPAR_SEGUNDOS', '6')) * 1000,
     pausaHumanoMin: Number(env('PAUSA_HUMANO_MINUTOS', '60')),
     pausaComandoHoras: Number(env('PAUSA_COMANDO_HORAS', '24')),
@@ -127,6 +129,23 @@ export const config = {
 };
 
 mkdirSync(config.dadosDir, { recursive: true });
+
+/** Variantes de um número do Brasil com e sem o 9 do celular (o WhatsApp de contas antigas usa o número sem o 9). */
+export function variantesTelefone(t) {
+    const d = soDigitos(t);
+    const v = new Set([d]);
+    if (/^55\d{2}9\d{8}$/.test(d)) v.add(d.slice(0, 4) + d.slice(5));
+    if (/^55\d{2}\d{8}$/.test(d)) v.add(d.slice(0, 4) + '9' + d.slice(4));
+    return v;
+}
+
+/** Fora do modo de teste, todos podem; nele, só os números da lista. */
+export function numeroPermitido(telefone) {
+    if (!config.numerosTeste.length) return true;
+    if (!telefone) return false;
+    const vs = variantesTelefone(telefone);
+    return config.numerosTeste.some((n) => [...variantesTelefone(n)].some((x) => vs.has(x)));
+}
 
 export function donoJid() {
     return config.donoTelefone ? `${config.donoTelefone}@s.whatsapp.net` : null;

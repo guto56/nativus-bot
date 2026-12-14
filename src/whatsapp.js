@@ -171,6 +171,11 @@ export async function iniciarWhatsApp({ log, aoReceber, aoMudarEstado = () => {}
                     const n = normalizar(m);
                     if (!n) continue;
                     if (n.fromMe && enviadosPeloRobo.has(n.id)) continue;
+                    // Só veio o @lid: tenta achar o número pelo mapa que o WhatsApp mandou (a lista de teste e os avisos precisam dele)
+                    if (!n.telefone && String(n.responderPara).endsWith('@lid')) {
+                        const pn = await s.signalRepository?.lidMapping?.getPNForLID(n.responderPara).catch(() => null);
+                        if (pn) n.telefone = digitos(pn);
+                    }
                     await aoReceber(n);
                 } catch (e) {
                     log.error({ err: e, id: m.key?.id }, 'erro ao tratar mensagem');

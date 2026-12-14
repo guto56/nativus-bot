@@ -1,7 +1,7 @@
 // Ponto de entrada: liga WhatsApp + banco + atendimento.
 import pino from 'pino';
 import { readFileSync } from 'node:fs';
-import { carregarRestaurante, config, donoJid, lerArquivosRestaurante, lerEstado, salvarEstado, salvarRestaurante } from './config.js';
+import { carregarRestaurante, config, donoJid, numeroPermitido, lerArquivosRestaurante, lerEstado, salvarEstado, salvarRestaurante } from './config.js';
 import { statusHorario } from './horario.js';
 import { iniciarPonte } from './ponte.js';
 import { abrirBanco } from './db.js';
@@ -14,6 +14,7 @@ const iniciadoEm = Date.now();
 const log = pino({ level: config.logLevel, base: undefined, timestamp: pino.stdTimeFunctions.isoTime });
 
 if (!config.openrouter.apiKey) log.warn('OPENROUTER_API_KEY vazia: o robô vai conectar, mas não vai conseguir responder.');
+if (config.numerosTeste.length) log.warn({ numeros: config.numerosTeste }, 'MODO DE TESTE: o robô só responde a estes números (NUMEROS_TESTE no .env)');
 if (!config.donoTelefone) log.warn('DONO_TELEFONE vazio: os avisos de pedido não serão enviados a ninguém.');
 
 // Valida os arquivos do restaurante logo na largada; depois recarrega a cada resposta (editou, valeu).
@@ -154,6 +155,11 @@ async function comandoDoDono(n) {
 
 async function aoReceber(n) {
     if (n.fromMe) return mensagemDaEquipe(n);
+
+    if (!numeroPermitido(n.telefone)) {
+        log.info({ telefone: n.telefone, chat: n.chatId }, 'modo de teste: número fora da lista, ignorado');
+        return;
+    }
 
     if (config.donoTelefone && n.telefone === config.donoTelefone && n.texto.startsWith('#')) {
         if (await comandoDoDono(n)) return;
