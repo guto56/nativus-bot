@@ -9,7 +9,7 @@
 Restaurante Nativu's: peixes da Amazônia (tambaqui, pirarucu, dourado, tucunaré, jaraqui, pacu e outros) fritos, assados, em caldeirada e em moqueca.
 Endereço: Rua Princesa Izabel, 2269 – Areal, Porto Velho/RO.
 Trabalhamos com entrega (delivery) e retirada no balcão.
-Também dá para pedir pelo cardápio on-line: https://restaurantenativus.saipos.com
+TODOS os pedidos são feitos pelo cardápio on-line: https://restaurantenativus.saipos.com/home (a atendente do WhatsApp não anota pedidos).
 
 ## Horário
 - Domingo: 11h às 15h
@@ -19,7 +19,7 @@ Também dá para pedir pelo cardápio on-line: https://restaurantenativus.saipos
 
 ## Como funcionam os pratos
 - "A la carte" são pratos para 2, 3 ou 4 pessoas; "Pratos individuais" servem 1 pessoa; os petiscos servem até 3 pessoas.
-- Nos pratos que dizem "arroz ou baião", pergunte qual o cliente prefere.
+- Nos pratos que dizem "arroz ou baião", o cliente escolhe no cardápio on-line na hora de pedir.
 
 ## Caldeiradas
 - Caldeirada de dourado (serve 2): R$ 105,00 – acompanha arroz, baião, vinagrete, farofa, pirão, limão e pimenta
@@ -154,15 +154,13 @@ Também dá para pedir pelo cardápio on-line: https://restaurantenativus.saipos
 ## Entrega
 - Pedido mínimo para entrega: R$ 20,00.
 - Tempo médio de entrega: cerca de 60 minutos. Retirada no balcão: pronta em cerca de 45 minutos, sem taxa.
-- A taxa de entrega depende do bairro de Porto Velho. Peça o endereço completo (rua, número e bairro) e diga que a equipe confirma a taxa (use transferir_humano), ou indique o cardápio on-line, que calcula a taxa na hora.
+- A taxa de entrega depende do bairro de Porto Velho e aparece no cardápio on-line ao informar o endereço.
 
 ## Pagamento
-- Pix ou transferência: a equipe envia a chave depois do pedido registrado (use transferir_humano se o cliente pedir a chave).
-- Cartão de crédito ou débito.
-- Dinheiro: pergunte se precisa de troco e para quanto.
+- Pix, cartão de crédito, cartão de débito ou dinheiro. O pagamento é escolhido no cardápio on-line ao fazer o pedido.
 
 ## Dúvidas frequentes
 - Encomendas grandes, festas e eventos: transferir para a equipe.
 - Alergias: a comida é feita na mesma cozinha; se o cliente precisar de garantia, transferir para a equipe.
-- Pedido atrasado ou errado: peça desculpas e transfira para a equipe na hora.
-- Item que não está nesta lista (tacacá, sobremesas, porções extras ou batata frita): diga que no momento não está disponível no cardápio e ofereça os pratos da lista.
+- Pedido atrasado, errado, alteração ou cancelamento de pedido: transfira para a equipe na hora.
+- Item que não está nesta lista (tacacá, sobremesas, porções extras ou batata frita): diga que no momento não está disponível.
