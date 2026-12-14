@@ -113,6 +113,30 @@ Backup automático todo dia às 3h:
 
 Mudou o `.env`? `./scripts/bot.sh reiniciar`.
 
+## Painel na internet (site)
+
+O site da peixaria (landing) e o painel do dono ficam na Cloudflare, em `site/`. No painel o dono:
+- liga e desliga o robô;
+- conecta e desconecta o WhatsApp;
+- lê as conversas e os pedidos;
+- edita os dados do restaurante.
+
+O robô se liga ao painel por uma conexão de saída, sem abrir porta na VM:
+
+```bash
+./scripts/site.sh publicar
+```
+
+```bash
+./scripts/site.sh configurar
+```
+
+```bash
+./scripts/bot.sh reiniciar
+```
+
+Detalhes e o modelo de segurança: [`site/README.md`](site/README.md).
+
 ## Estrutura
 
 ```

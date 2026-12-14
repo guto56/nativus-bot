@@ -1,1 +1,164 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>teste</title></head><body><h1>landing provisória</h1></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maré Mansa · Peixaria e cozinha do mar na Ponta da Praia, Santos</title>
+<meta name="description" content="Peixaria na Ponta da Praia, em Santos: peixe do dia no balcão às 7h, limpo e cortado na hora, e moqueca e peixe na brasa para levar. Pedidos pelo WhatsApp até as 22h.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Maré Mansa · Peixaria e cozinha do mar">
+<meta property="og:description" content="Peixe do dia no balcão às 7h, limpo e cortado na hora. Pedidos pelo WhatsApp até as 22h.">
+<meta property="og:image" content="share.jpg">
+<meta name="theme-color" content="#f4f5f2">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gloock-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#principal">Ir para o conteúdo</a>
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="nav__logo" href="#top">Maré Mansa</a>
+    <nav class="nav__links" id="menu" aria-label="Principal">
+      <a href="#balcao">Peixe do dia</a><a href="#cozinha">Cozinha</a><a href="#pedido">Como pedir</a><a href="#onde">Onde fica</a>
+    </nav>
+    <a class="btn" href="#pedido" data-wa="Olá, Maré Mansa! Quero fazer um pedido.">Pedir no WhatsApp</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="principal">
+  <!-- O topo: a câmera recua do pargo no gelo até o balcão inteiro. Com o vídeo (media/topo.mp4 e topo-m.mp4) ele é
+       amarrado à rolagem; sem ele, as duas fotos (quadro A e quadro B) se trocam com a rolagem. -->
+  <div class="track" id="topo">
+    <section class="stage" id="top" aria-labelledby="topo-h">
+      <picture class="shot shot--a">
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="media/topo-a-m.webp">
+        <img src="media/topo-a.webp" width="1920" height="1088" alt="Um pargo vermelho inteiro sobre gelo moído no balcão de inox da peixaria" fetchpriority="high">
+      </picture>
+      <picture class="shot shot--b" aria-hidden="true">
+        <source media="(max-width: 1023px) and (orientation: portrait)" srcset="media/topo-b-m.webp">
+        <img src="media/topo-b.webp" width="1920" height="1088" alt="" loading="eager">
+      </picture>
+      <video class="film" id="film-topo" muted playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="" data-src-m=""></video>
+
+      <div class="wrap hero">
+        <div class="hero__text" id="hero-text">
+          <h1 id="topo-h">Peixaria e cozinha do mar na Ponta da Praia</h1>
+          <p class="hero__fact" data-assumed>Peixe do dia no balcão às 7h · pedidos pelo WhatsApp até as 22h</p>
+          <div class="hero__actions">
+            <a class="btn" href="#pedido" data-wa="Olá, Maré Mansa! Quero fazer um pedido.">Pedir no WhatsApp</a>
+            <a class="link" href="#balcao">Ver o peixe do dia</a>
+          </div>
+        </div>
+        <p class="beat" data-from="0.24" data-to="0.50" data-assumed>O barco chega de madrugada.<br>O peixe vai direto para o gelo.</p>
+        <p class="beat" data-from="0.66" data-to="0.98" data-assumed>Às 7h está tudo no balcão.<br>Você escolhe, a gente limpa.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="section section--board" id="balcao" aria-labelledby="balcao-h">
+    <div class="tiles" aria-hidden="true"></div>
+    <div class="wrap board">
+      <div class="board__head">
+        <h2 id="balcao-h">Peixe do dia</h2>
+        <p class="muted" data-assumed>O que chegou hoje, com o preço do quilo. Muda todo dia: o que acabar sai da lista no WhatsApp.</p>
+      </div>
+      <figure class="board__photo">
+        <img src="media/camarao.webp" width="1400" height="933" loading="lazy" alt="Camarão rosa fresco sobre gelo numa bandeja de inox">
+      </figure>
+      <table class="prices" data-assumed>
+        <caption class="sr">Preços do quilo</caption>
+        <thead><tr><th scope="col">Peixe e frutos do mar</th><th scope="col">Como sai</th><th scope="col" class="num">R$/kg</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pargo</th><td>inteiro ou em postas</td><td class="num">69</td></tr>
+          <tr><th scope="row">Robalo</th><td>inteiro ou em filé</td><td class="num">89</td></tr>
+          <tr><th scope="row">Pescada amarela</th><td>em filé</td><td class="num">59</td></tr>
+          <tr><th scope="row">Sardinha</th><td>inteira, limpa</td><td class="num">24</td></tr>
+          <tr><th scope="row">Camarão rosa</th><td>com casca ou limpo</td><td class="num">99</td></tr>
+          <tr><th scope="row">Lula</th><td>limpa, em anéis</td><td class="num">64</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="cortes" aria-labelledby="cortes-h">
+    <div class="wrap split">
+      <figure class="split__photo">
+        <img src="media/cortes.webp" width="1400" height="933" loading="lazy" alt="Filés de peixe branco e uma posta sobre a tábua, com faca e gelo ao lado">
+      </figure>
+      <div class="split__text">
+        <h2 id="cortes-h">Limpo e cortado na hora</h2>
+        <p data-assumed>Diga como vai preparar e o peixe sai pronto para a panela: inteiro sem escamas, em postas para a moqueca ou em filé sem espinha. A limpeza não é cobrada.</p>
+        <ul class="ticks" data-assumed>
+          <li>Inteiro, limpo e sem escamas</li>
+          <li>Em postas da grossura que você pedir</li>
+          <li>Em filé, com ou sem pele</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface" id="cozinha" aria-labelledby="cozinha-h">
+    <div class="wrap">
+      <h2 id="cozinha-h">Cozinha para levar</h2>
+      <p class="muted lead" data-assumed>O mesmo peixe do balcão, preparado aqui. Peça pelo WhatsApp e retire quente, ou receba em casa na Ponta da Praia e arredores.</p>
+      <div class="dishes">
+        <article class="dish" data-name="Moqueca de peixe para 2" data-price="139">
+          <img src="media/moqueca.webp" width="1400" height="933" loading="lazy" alt="Moqueca de peixe na panela de barro, com arroz branco e pirão ao lado">
+          <div class="dish__body">
+            <h3>Moqueca de peixe para 2</h3>
+            <p data-assumed>Pescada em leite de coco e dendê, com tomate, cebola e pimentões. Vem com arroz e pirão.</p>
+            <p class="dish__price" data-assumed>R$ 139</p>
+            <a class="btn btn--line" href="#pedido" data-order>Pedir este prato</a>
+          </div>
+        </article>
+        <article class="dish" data-name="Peixe na brasa inteiro" data-price="98">
+          <img src="media/brasa.webp" width="1400" height="933" loading="lazy" alt="Pargo inteiro grelhado na brasa num prato branco, com limão e vinagrete">
+          <div class="dish__body">
+            <h3>Peixe na brasa inteiro</h3>
+            <p data-assumed>Pargo de cerca de 1 kg, assado na brasa com sal grosso. Acompanha limão e vinagrete.</p>
+            <p class="dish__price" data-assumed>R$ 98</p>
+            <a class="btn btn--line" href="#pedido" data-order>Pedir este prato</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pedido" aria-labelledby="pedido-h">
+    <div class="wrap steps-wrap">
+      <h2 id="pedido-h">Como pedir pelo WhatsApp</h2>
+      <ol class="steps" data-assumed>
+        <li><h3>Mande o que quer</h3><p>Escreva ou mande um áudio: o peixe, quanto e como quer cortado, ou o prato.</p></li>
+        <li><h3>Confira o total</h3><p>A atendente responde na hora com o preço, o horário de retirada ou a taxa de entrega.</p></li>
+        <li><h3>Retire ou receba</h3><p>Pagamento por Pix, cartão ou dinheiro, na retirada ou na entrega.</p></li>
+      </ol>
+      <a class="btn" href="#pedido" data-wa="Olá, Maré Mansa! Quero fazer um pedido.">Pedir no WhatsApp</a>
+    </div>
+  </section>
+
+  <section class="section section--ink" id="onde" aria-labelledby="onde-h">
+    <div class="wrap where">
+      <h2 id="onde-h">Onde fica e quando abre</h2>
+      <dl class="where__list" data-assumed>
+        <div><dt>Endereço</dt><dd>Av. Almirante Saldanha da Gama, Ponta da Praia, Santos</dd></div>
+        <div><dt>Balcão</dt><dd>Terça a domingo, das 7h às 14h</dd></div>
+        <div><dt>Cozinha e pedidos</dt><dd>Terça a domingo, das 11h às 22h</dd></div>
+        <div><dt>Segunda</dt><dd>Fechado</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <span>© <span id="ano">2026</span> Maré Mansa · Peixaria e cozinha do mar</span>
+    <span>Fotos geradas por IA para esta demonstração. Preços, horários e endereço são fictícios.</span>
+  </div>
+</footer>
+<nav class="actionbar" aria-label="Ação rápida"><a class="btn" href="#pedido" data-wa="Olá, Maré Mansa! Quero fazer um pedido.">Pedir no WhatsApp</a></nav>
+</body>
+</html>

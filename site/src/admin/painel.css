@@ -1,17 +1,21 @@
-/* Painel: ferramenta de trabalho, quieta. As cores seguem a identidade da landing (tokens abaixo). */
+/* Painel: ferramenta de trabalho, quieta. Mesma identidade da landing (direção "Azulejo do cais"). */
+@font-face { font-family: "Gloock"; src: url("/fonts/gloock-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("/fonts/schibsted-grotesk-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 :root {
-  --bg: #f3f1ec;
-  --superficie: #fbfaf7;
-  --tinta: #17201f;
-  --apagado: #5b6563;
-  --linha: #d9d6cd;
-  --acento: #0f5c5a;
+  --bg: #f4f5f2;
+  --superficie: #ffffff;
+  --tinta: #13203a;
+  --apagado: #4f5b6d;
+  --linha: #d5dbe3;
+  --acento: #1f4fa3;
   --acento-tinta: #ffffff;
   --ok: #1d6b3a;
   --aviso: #8a5a00;
   --erro: #a3261c;
-  --raio: 6px;
-  --fonte: "Hanken Grotesk", system-ui, sans-serif;
+  --raio: 0px;
+  --fonte: "Schibsted Grotesk", system-ui, sans-serif;
+  --titulo: "Gloock", Georgia, serif;
   color-scheme: light;
 }
 
@@ -22,6 +26,7 @@ body { margin: 0; background: var(--bg); color: var(--tinta); font: 16px/1.5 var
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 [hidden] { display: none !important; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; }
+h1, h2 { font-family: var(--titulo); font-weight: 400; }
 h2 { font-size: 1.5rem; letter-spacing: -0.01em; }
 h3 { font-size: 1.05rem; }
 .apagado { color: var(--apagado); }
@@ -55,7 +60,7 @@ legend { font-weight: 600; padding: 0 .3rem; }
 
 /* login */
 .entrar { min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; }
-.entrar__caixa { width: min(100%, 380px); background: var(--superficie); border: 1px solid var(--linha); border-radius: calc(var(--raio) + 4px); padding: 2rem; }
+.entrar__caixa { width: min(100%, 380px); background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 2rem; }
 .entrar__caixa h1 { font-size: 1.4rem; }
 .entrar__caixa .botao { width: 100%; margin-top: 1.2rem; }
 #codigo { font-size: 1.4rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
@@ -100,8 +105,8 @@ legend { font-weight: 600; padding: 0 .3rem; }
 .conversa { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.2rem; min-height: 300px; }
 .mensagens { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .6rem; max-height: 60vh; overflow-y: auto; }
 .msg { max-width: 75ch; padding: .55rem .75rem; border-radius: var(--raio); background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg--robo, .msg--humano { justify-self: end; background: #e3efe9; }
-.msg--humano { background: #efe8d8; }
+.msg--robo, .msg--humano { justify-self: end; background: #e6ebf0; }
+.msg--humano { background: #dfe7f5; }
 .msg--nota { justify-self: center; background: none; color: var(--apagado); font-size: .9rem; }
 .msg__quem { display: block; font-size: .78rem; color: var(--apagado); }
 
@@ -116,7 +121,7 @@ legend { font-weight: 600; padding: 0 .3rem; }
 .horarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
 .formulario + .formulario { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--linha); }
 
-.dialogo { border: 1px solid var(--linha); border-radius: calc(var(--raio) + 4px); padding: 1.5rem; max-width: 440px; background: var(--superficie); color: var(--tinta); }
+.dialogo { border: 1px solid var(--linha); border-radius: var(--raio); padding: 1.5rem; max-width: 440px; background: var(--superficie); color: var(--tinta); }
 .dialogo::backdrop { background: rgb(0 0 0 / .45); }
 
 .aviso { position: fixed; left: 50%; bottom: 1.2rem; transform: translate(-50%, .75rem); opacity: 0; visibility: hidden; background: var(--tinta); color: var(--superficie); padding: .7rem 1.1rem; border-radius: var(--raio); max-width: calc(100% - 2rem); transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, visibility 0s linear .22s; }

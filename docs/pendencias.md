@@ -14,4 +14,10 @@ Atualizado em 14/12/2026.
 - [ ] Backup diário (cron do README).
 
 ## Site (landing + painel admin na Cloudflare)
-- Em andamento.
+Pronto no repositório e testado localmente (landing nos 12 tamanhos de tela e no WCAG; painel de ponta a ponta com o robô de verdade ligado pela ponte).
+- [ ] **Publicar da VM da Oracle**: criar o token "Edit Cloudflare Workers" e rodar `./scripts/site.sh publicar`. Daqui não foi possível: o proxy desta sessão troca o token temporário que o wrangler usa para enviar os arquivos da landing.
+- [ ] `./scripts/site.sh configurar` (caminho secreto, senha, autenticador e ponte) e depois `./scripts/bot.sh reiniciar`.
+- [ ] Guardar o endereço do painel e a senha num gerenciador de senhas.
+- [ ] Gerar o vídeo do topo (prompt e quadros em `site/materiais/VIDEO.md`) e mandar para converter e ligar.
+- [ ] Trocar os dados fictícios da landing (tudo marcado com `data-assumed`) e pôr o número do WhatsApp em `site/public/js/site.js`.
+- [ ] Opcional: domínio próprio no lugar de `nativus-site.hrycsngb42.workers.dev`.
