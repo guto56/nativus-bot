@@ -1,6 +1,7 @@
 // Ponto de entrada: liga WhatsApp + banco + atendimento.
 import pino from 'pino';
 import { readFileSync } from 'node:fs';
+import { limparEntrada } from './protecao.js';
 import { carregarRestaurante, config, donoJid, numeroPermitido, lerArquivosRestaurante, lerEstado, salvarEstado, salvarRestaurante } from './config.js';
 import { statusHorario } from './horario.js';
 import { iniciarPonte } from './ponte.js';
@@ -36,6 +37,7 @@ const temporizadores = new Map(); // chatId -> agrupamento de mensagens picadas
 const filas = new Map();          // chatId -> promessa (uma resposta por vez por conversa)
 const imagensPendentes = new Map();
 const avisoEnxurrada = new Map();
+const retomadas = new Map();    // chatId -> volta automática se a equipe não responder o cliente
 
 let wa;
 
@@ -54,8 +56,13 @@ const atendimento = criarAtendimento({
     restaurante,
     log,
     avisarDono,
-    async enviarCliente(chatId, texto) {
+    async enviarCliente(chatId, texto, { mesmoPausado = false } = {}) {
         const contato = db.contato(chatId);
+        // A equipe pode ter respondido enquanto a IA pensava: aí o robô não manda nada.
+        if (!mesmoPausado && contato.pausado_ate > Date.now() && contato.pausa_motivo !== 'transferencia') {
+            log.info({ chatId }, 'resposta descartada: a equipe assumiu a conversa');
+            return;
+        }
         const id = await wa.enviar(contato.responder_para, texto);
         db.salvarMensagem(chatId, 'robo', texto, id);
     },
@@ -87,6 +94,25 @@ function agendarResposta(chatId) {
     }, config.agruparMs));
 }
 
+// A equipe assumiu a conversa, mas o cliente escreveu e ninguém respondeu: depois de alguns minutos o robô volta
+// sozinho e responde. Só para pausas da equipe (humano) ou da transferência; #pausar e o painel continuam valendo.
+function agendarRetomada(chatId, motivo) {
+    if (!config.retomarSemRespostaMin || !['humano', 'transferencia'].includes(motivo)) return;
+    if (retomadas.has(chatId)) return;
+    const desde = Date.now();
+    retomadas.set(chatId, setTimeout(() => {
+        retomadas.delete(chatId);
+        const c = db.contato(chatId);
+        if (!c || c.bloqueado || !persistido.roboAtivo) return;
+        if (c.pausado_ate > Date.now() && !['humano', 'transferencia'].includes(c.pausa_motivo)) return; // virou #pausar/painel
+        if (db.ultimaDoPapel(chatId, 'humano') >= desde) return; // a equipe respondeu nesse meio-tempo
+        db.pausar(chatId, 0);
+        db.salvarMensagem(chatId, 'nota', `A equipe não respondeu em ${config.retomarSemRespostaMin} min: o robô voltou a atender.`);
+        log.info({ chatId }, 'robô voltou sozinho: cliente sem resposta da equipe');
+        agendarResposta(chatId);
+    }, config.retomarSemRespostaMin * 60_000));
+}
+
 // Mensagem digitada por uma pessoa no celular do restaurante (não pelo robô)
 async function mensagemDaEquipe(n) {
     // O eco do envio do robô pode chegar antes de o id ser registrado: espera um pouco antes de decidir.
@@ -112,9 +138,13 @@ async function mensagemDaEquipe(n) {
     db.salvarMensagem(n.chatId, 'humano', n.texto || `[${n.tipo}]`, n.id);
     const contato = db.contato(n.chatId);
     const ate = Date.now() + config.pausaHumanoMin * 60_000;
-    if (contato.pausado_ate < ate) db.pausar(n.chatId, ate);
+    // Pausa "deslizante": cada resposta da equipe empurra a volta do robô. Não encurta um #pausar mais longo.
+    if (contato.pausado_ate < ate) db.pausar(n.chatId, ate, 'humano');
     clearTimeout(temporizadores.get(n.chatId));
     temporizadores.delete(n.chatId);
+    clearTimeout(retomadas.get(n.chatId));
+    retomadas.delete(n.chatId);
+    log.info({ chatId: n.chatId, ate: new Date(ate).toISOString() }, 'equipe respondeu: robô quieto nesta conversa');
 }
 
 // Comandos do dono, mandados do celular pessoal dele para o número do restaurante
@@ -173,20 +203,22 @@ async function aoReceber(n) {
     if (recentes >= config.limiteMensagens10min) {
         if (!avisoEnxurrada.has(n.chatId)) {
             avisoEnxurrada.set(n.chatId, true);
-            db.pausar(n.chatId, Date.now() + 3600_000);
+            db.pausar(n.chatId, Date.now() + 3600_000, 'enxurrada');
             await avisarDono(`🚫 Muitas mensagens seguidas de ${contato.nome || contato.nome_whatsapp || n.chatId}${n.telefone ? ` (wa.me/${n.telefone})` : ''}. O robô parou de responder essa conversa por 1h (#bot na conversa devolve).`);
             setTimeout(() => avisoEnxurrada.delete(n.chatId), 3600_000);
         }
         return;
     }
 
-    let texto = n.texto;
-    if (n.tipo === 'audio') {
+    let texto = limparEntrada(n.texto);
+    if (n.tipo === 'audio' && n.audioSegundos > config.audioMaxSegundos) {
+        texto = `[o cliente mandou um áudio de ${n.audioSegundos} s, longo demais para ouvir; peça para mandar um áudio curto ou escrever]`;
+    } else if (n.tipo === 'audio') {
         try {
             const buffer = await wa.baixarMidia(n.bruto);
             const formato = /mpeg|mp3/.test(n.audioMime || '') ? 'mp3' : /mp4|aac|m4a/.test(n.audioMime || '') ? 'm4a' : 'ogg';
             const transcricao = await transcrever(buffer, formato);
-            texto = transcricao ? `[áudio] ${transcricao}` : '[o cliente mandou um áudio vazio]';
+            texto = transcricao ? `[áudio] ${limparEntrada(transcricao)}` : '[o cliente mandou um áudio vazio]';
         } catch (e) {
             log.error({ err: e }, 'falha ao transcrever áudio');
             texto = '[o cliente mandou um áudio que não foi possível ouvir; peça, com gentileza, para escrever]';
@@ -202,9 +234,9 @@ async function aoReceber(n) {
         } catch (e) {
             log.error({ err: e }, 'falha ao baixar imagem');
         }
-        texto = `[imagem]${n.texto ? ` ${n.texto}` : ''}`;
+        texto = `[imagem]${n.texto ? ` ${limparEntrada(n.texto)}` : ''}`;
     } else if (n.tipo !== 'texto' && n.tipo !== 'localizacao') {
-        texto = `[o cliente mandou ${n.tipo === 'figurinha' ? 'uma figurinha' : n.tipo === 'video' ? 'um vídeo' : n.tipo === 'contato' ? 'um contato' : 'um arquivo'}]${n.texto ? ` ${n.texto}` : ''}`;
+        texto = `[o cliente mandou ${n.tipo === 'figurinha' ? 'uma figurinha' : n.tipo === 'video' ? 'um vídeo' : n.tipo === 'contato' ? 'um contato' : 'um arquivo'}]${n.texto ? ` ${limparEntrada(n.texto)}` : ''}`;
     }
 
     const r = db.salvarMensagem(n.chatId, 'cliente', texto, n.id);
@@ -212,7 +244,11 @@ async function aoReceber(n) {
     await wa.lerMensagens([n.key]);
 
     if (!persistido.roboAtivo) return; // robô desligado no painel: a equipe responde tudo
-    if (db.contato(n.chatId).pausado_ate > Date.now()) return; // equipe atendendo
+    const atual = db.contato(n.chatId);
+    if (atual.pausado_ate > Date.now()) { // equipe atendendo
+        agendarRetomada(n.chatId, atual.pausa_motivo);
+        return;
+    }
     agendarResposta(n.chatId);
 }
 
@@ -317,7 +353,7 @@ const acoes = {
 
     conversa_pausar({ chatId, horas }) {
         const c = contatoExistente(chatId);
-        db.pausar(c.chat_id, Date.now() + inteiro(horas, 1, 168, 'horas') * 3600_000);
+        db.pausar(c.chat_id, Date.now() + inteiro(horas, 1, 168, 'horas') * 3600_000, 'painel');
         clearTimeout(temporizadores.get(c.chat_id));
         temporizadores.delete(c.chat_id);
         return acoes.conversa({ chatId: c.chat_id });

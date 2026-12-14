@@ -59,6 +59,7 @@ export function normalizar(m) {
         tipo,
         texto: texto.trim(),
         audioMime: c.audioMessage?.mimetype || null,
+        audioSegundos: Number(c.audioMessage?.seconds || 0),
         imagemMime: c.imageMessage?.mimetype || null,
         bruto: m,
     };

@@ -115,11 +115,14 @@ export const config = {
     // Modo de teste: se tiver números aqui, o robô só responde a eles (separados por vírgula)
     numerosTeste: env('NUMEROS_TESTE', '').split(',').map(soDigitos).filter(Boolean),
     agruparMs: Number(env('AGRUPAR_SEGUNDOS', '6')) * 1000,
-    pausaHumanoMin: Number(env('PAUSA_HUMANO_MINUTOS', '60')),
+    pausaHumanoMin: Number(env('PAUSA_HUMANO_MINUTOS', '30')),
+    retomarSemRespostaMin: Number(env('RETOMAR_SEM_RESPOSTA_MINUTOS', '10')),
     pausaComandoHoras: Number(env('PAUSA_COMANDO_HORAS', '24')),
     pausaTransferenciaMin: Number(env('PAUSA_TRANSFERENCIA_MINUTOS', '30')),
     historicoHoras: Number(env('HISTORICO_HORAS', '24')),
     historicoMax: Number(env('HISTORICO_MAX_MENSAGENS', '40')),
+    maxRespostasHora: Number(env('MAX_RESPOSTAS_HORA', '300')),
+    audioMaxSegundos: Number(env('AUDIO_MAX_SEGUNDOS', '120')),
     limiteMensagens10min: Number(env('LIMITE_MENSAGENS_10MIN', '30')),
     logLevel: env('LOG_LEVEL', 'info'),
     ponte: {

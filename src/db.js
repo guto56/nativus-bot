@@ -51,6 +51,10 @@ export function abrirBanco(arquivo = join(config.dadosDir, 'bot.db')) {
         );
     `);
 
+    // Bancos antigos: coluna com o motivo da pausa (humano, transferencia, comando, painel, enxurrada)
+    const colunas = db.prepare('PRAGMA table_info(contatos)').all().map((c) => c.name);
+    if (!colunas.includes('pausa_motivo')) db.exec("ALTER TABLE contatos ADD COLUMN pausa_motivo TEXT");
+
     const q = {
         contato: db.prepare('SELECT * FROM contatos WHERE chat_id = ?'),
         criarContato: db.prepare(`INSERT INTO contatos (chat_id, responder_para, telefone, nome_whatsapp, criado_em, atualizado_em)
@@ -60,7 +64,8 @@ export function abrirBanco(arquivo = join(config.dadosDir, 'bot.db')) {
                                     telefone = COALESCE(excluded.telefone, contatos.telefone),
                                     nome_whatsapp = COALESCE(excluded.nome_whatsapp, contatos.nome_whatsapp),
                                     atualizado_em = excluded.atualizado_em`),
-        pausar: db.prepare('UPDATE contatos SET pausado_ate = ?, atualizado_em = ? WHERE chat_id = ?'),
+        pausar: db.prepare('UPDATE contatos SET pausado_ate = ?, pausa_motivo = ?, atualizado_em = ? WHERE chat_id = ?'),
+        ultimaDoPapel: db.prepare('SELECT MAX(criado_em) AS t FROM mensagens WHERE chat_id = ? AND papel = ?'),
         bloquear: db.prepare('UPDATE contatos SET bloqueado = ?, atualizado_em = ? WHERE chat_id = ?'),
         dadosCliente: db.prepare(`UPDATE contatos SET nome = COALESCE(?, nome), endereco = COALESCE(?, endereco),
                                   atualizado_em = ? WHERE chat_id = ?`),
@@ -94,7 +99,8 @@ export function abrirBanco(arquivo = join(config.dadosDir, 'bot.db')) {
             q.criarContato.run(chatId, responderPara, telefone, nomeWhatsapp, agora(), agora());
             return q.contato.get(chatId);
         },
-        pausar: (chatId, ate) => q.pausar.run(ate, agora(), chatId),
+        pausar: (chatId, ate, motivo = 'comando') => q.pausar.run(ate, ate ? motivo : null, agora(), chatId),
+        ultimaDoPapel: (chatId, papel) => q.ultimaDoPapel.get(chatId, papel)?.t || 0,
         bloquear: (chatId, sim) => q.bloquear.run(sim ? 1 : 0, agora(), chatId),
         salvarDadosCliente: (chatId, { nome = null, endereco = null }) => q.dadosCliente.run(nome, endereco, agora(), chatId),
         salvarMensagem(chatId, papel, texto, waId = null) {
