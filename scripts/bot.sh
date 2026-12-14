@@ -65,8 +65,10 @@ preparar_env() {
 
 preparar_pastas() {
     mkdir -p dados backups
-    # o container roda como usuário "node" (uid 1000)
-    $SUDO chown -R 1000:1000 dados
+    # o container roda como usuário "node" (uid 1000); só muda o dono se precisar (com sudo, porque o usuário da VM não é o 1000)
+    if [ -n "$(find dados \! -uid 1000 -print -quit)" ]; then
+        if [ "$(id -u)" = 1000 ]; then chown -R 1000:1000 dados; else sudo chown -R 1000:1000 dados; fi
+    fi
 }
 
 cmd="${1:-ajuda}"
