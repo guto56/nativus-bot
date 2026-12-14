@@ -104,6 +104,7 @@ Backup automático todo dia às 3h:
 | `MODELO_IA` | `openai/gpt-4.1-mini` | Modelo que conversa (qualquer modelo do OpenRouter com *tools*) |
 | `MODELO_AUDIO` | `google/gemini-2.5-flash` | Modelo que transcreve áudio |
 | `DONO_TELEFONE` | – | WhatsApp que recebe pedidos e avisos (55DDDNUMERO) |
+| `NUMEROS_TESTE` | – | Modo de teste: só esses números (55DDDNUMERO, separados por vírgula) recebem resposta. Vazio = todos |
 | `PAREAR_TELEFONE` | vazio | Número do restaurante para conectar por código em vez de QR |
 | `AGRUPAR_SEGUNDOS` | 6 | Espera por mensagens picadas |
 | `PAUSA_HUMANO_MINUTOS` | 60 | Robô quieto depois que alguém da equipe responde |
