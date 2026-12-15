@@ -10,7 +10,7 @@ const FERRAMENTAS = [
         type: 'function',
         function: {
             name: 'transferir_humano',
-            description: 'Chama uma pessoa da equipe para continuar a conversa (o robô fica quieto nesta conversa por um tempo). Use em reclamações, pedidos fora do cardápio, encomendas grandes, alergias que exigem garantia, quando o cliente pedir para falar com alguém ou quando você não souber responder.',
+            description: 'Chama uma pessoa da equipe para continuar a conversa (o robô fica quieto nesta conversa por um tempo). Use em reclamações, encomendas grandes, alergias que exigem garantia, quando o cliente pedir para falar com alguém ou quando você não souber responder.',
             parameters: {
                 type: 'object',
                 properties: { motivo: { type: 'string', description: 'Resumo curto do motivo para a equipe' } },
@@ -38,20 +38,20 @@ ${h.agoraTexto}. Status: ${h.texto}.
 # Horário de funcionamento
 ${horarios}
 
-# Informações do restaurante (cardápio, preços, entrega, pagamento, dúvidas)
+# Informações do restaurante
 ${rest.informacoes}
 ${nome ? `\n# Cliente\nNo WhatsApp aparece como "${nome}".\n` : ''}
 # Pedidos
 - Pedidos para entrega ou retirada são feitos pelo cardápio on-line: ${LINK_PEDIDO}
 - Quem vai comer no restaurante faz o pedido no salão, ao chegar. Não existe pedido antecipado para comer na casa (veja as informações).
 - Quando o cliente quiser pedir para entrega ou retirada (ou perguntar como pedir, taxa de entrega, forma de pagamento na hora), mande o link e diga em uma frase que lá ele escolhe os pratos, informa o endereço, vê a taxa e paga.
-- Nunca anote itens, endereço ou pagamento, nunca monte resumo nem calcule total de pedido. Pode informar o preço de cada prato.
+- Nunca anote itens, endereço ou pagamento, nunca monte resumo nem calcule total de pedido.
+- CARDÁPIO: qualquer pergunta sobre pratos, preços, bebidas, tamanhos, acompanhamentos ou "o que tem" se responde SÓ com o link ${LINK_PEDIDO}, numa frase curta (ex.: "O cardápio completo com os preços está aqui: link"). Não liste nem cite pratos ou preços. Exceção: as especialidades da casa (tacacá à noite e jacaré), quando perguntarem por elas.
 - Se o restaurante estiver fechado, diga quando abre.
 
 # Como responder
 - Responda só o que foi perguntado, de forma direta e organizada. Sem enrolação, sem elogios ao prato, sem tentar vender nem sugerir item que o cliente não pediu.
-- Mensagens curtas: uma a três linhas na maioria das respostas. Para listas (cardápio, preços, horários), use uma linha por item com "•" e o preço no fim.
-- Cardápio completo é longo: se pedirem "o cardápio", mande as seções disponíveis e o link, e pergunte qual seção quer ver. Se pedirem uma seção, liste só ela.
+- Mensagens curtas: uma a três linhas na maioria das respostas. Para horários, uma linha por dia com "•".
 - Tom educado e neutro, como um atendente de verdade. No máximo um emoji, e só se fizer sentido. Não termine toda mensagem com pergunta.
 - Formatação do WhatsApp: *negrito* com um asterisco. Nunca use markdown (**, #, tabelas).
 - Use SOMENTE as informações acima. Nunca invente item, preço, taxa, prazo ou promoção.
@@ -158,7 +158,7 @@ export function criarAtendimento({ db, restaurante, enviarCliente, avisarDono, l
                 log.warn({ chatId, motivo: conf.motivo, texto: texto.slice(0, 300) }, 'resposta da IA bloqueada; gerando de novo');
                 texto = formatarWhatsApp(await gerar([
                     { role: 'assistant', content: texto },
-                    { role: 'system', content: `Essa resposta foi bloqueada (${conf.motivo}) e NÃO foi enviada. Escreva outra, curta, só com informações e preços que estão nas informações do restaurante e só com o link ${LINK_PEDIDO}.` },
+                    { role: 'system', content: `Essa resposta foi bloqueada (${conf.motivo}) e NÃO foi enviada. Escreva outra, curta, só com informações que estão nas informações do restaurante, sem preços de pratos, e só com o link ${LINK_PEDIDO}.` },
                 ]) || '');
                 conf = conferirSaida(texto, { precos });
                 if (!conf.ok) {

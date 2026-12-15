@@ -19,5 +19,5 @@ Pronto no repositório e testado localmente (landing nos 12 tamanhos de tela e n
 - [ ] `./scripts/site.sh configurar` (caminho secreto, senha, autenticador e ponte) e depois `./scripts/bot.sh reiniciar`.
 - [ ] Guardar o endereço do painel e a senha num gerenciador de senhas.
 - [ ] Pôr o número do WhatsApp do robô em `site/public/js/site.js` (os botões de WhatsApp da landing só aparecem com ele).
-- [ ] Quando o cardápio on-line mudar de preço, atualizar a tabela de `site/public/index.html` e `restaurante/informacoes.md`.
+- [ ] Quando o cardápio on-line mudar de preço, atualizar a tabela de `site/public/index.html` (o robô não cita preços: manda o link).
 - [ ] Opcional: domínio próprio no lugar de `nativus-site.hrycsngb42.workers.dev`.
